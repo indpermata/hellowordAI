@@ -1,1 +1,324 @@
-<h1>Hello World!</h1>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tracker Amalan - Catat Ibadah Harian</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green: #0f6b52;
+      --green-dark: #084936;
+      --green-soft: #e7f3ee;
+      --gold: #d4a64a;
+      --ink: #18312a;
+      --muted: #6f817b;
+      --canvas: #f5f7f2;
+      --white: #ffffff;
+      --line: #dce7e2;
+      --danger: #c94d46;
+      --shadow: 0 16px 42px rgba(20, 67, 53, .08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "DM Sans", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 10%, rgba(212,166,74,.12), transparent 24%),
+        radial-gradient(circle at 90% 30%, rgba(15,107,82,.10), transparent 25%),
+        var(--canvas);
+    }
+    .pattern {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .035;
+      background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23084636' stroke-width='1'%3E%3Cpath d='M40 4l36 36-36 36L4 40z'/%3E%3Cpath d='M40 16l24 24-24 24-24-24z'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    .shell { max-width: 1180px; margin: auto; padding: 28px 24px 50px; position: relative; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 32px; }
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .brand-mark {
+      width: 46px; height: 46px; border-radius: 14px;
+      display: grid; place-items: center;
+      background: linear-gradient(145deg, var(--green), var(--green-dark));
+      color: white; box-shadow: 0 8px 22px rgba(15,107,82,.24);
+      font-size: 24px;
+    }
+    .brand h1 { font-size: 20px; margin: 0 0 2px; }
+    .brand p { margin: 0; color: var(--muted); font-size: 13px; }
+    .date-pill {
+      padding: 9px 14px; border: 1px solid var(--line); border-radius: 999px;
+      background: rgba(255,255,255,.72); color: var(--muted); font-size: 13px;
+    }
+    .hero {
+      position: relative; overflow: hidden;
+      background: linear-gradient(120deg, var(--green-dark), var(--green));
+      color: white; border-radius: 26px; padding: 34px 38px;
+      display: grid; grid-template-columns: 1.4fr 1fr; gap: 30px; align-items: center;
+      box-shadow: 0 20px 55px rgba(8,73,54,.19); margin-bottom: 26px;
+    }
+    .hero::after {
+      content: ""; position: absolute; width: 230px; height: 230px; border: 1px solid rgba(255,255,255,.12);
+      border-radius: 50%; right: -55px; top: -80px; box-shadow: 0 0 0 35px rgba(255,255,255,.035), 0 0 0 70px rgba(255,255,255,.025);
+    }
+    .eyebrow { color: #bfe4d5; text-transform: uppercase; letter-spacing: 1.6px; font-size: 11px; font-weight: 700; }
+    .hero h2 { font-family: "Amiri", serif; font-size: clamp(29px, 4vw, 42px); line-height: 1.2; margin: 8px 0 12px; font-weight: 400; }
+    .hero p { color: #d9eee6; margin: 0; max-width: 560px; line-height: 1.65; font-size: 14px; }
+    .hero-stat { position: relative; z-index: 1; justify-self: end; width: 210px; background: rgba(255,255,255,.11); border: 1px solid rgba(255,255,255,.16); border-radius: 18px; padding: 22px; backdrop-filter: blur(8px); }
+    .hero-stat small { color: #bfe4d5; }
+    .hero-stat strong { display: block; font-size: 38px; margin: 4px 0 10px; }
+    .progress { height: 7px; background: rgba(255,255,255,.18); border-radius: 99px; overflow: hidden; }
+    .progress span { display: block; height: 100%; width: 0; background: var(--gold); border-radius: inherit; transition: width .35s ease; }
+    .toolbar { display: flex; justify-content: space-between; gap: 16px; align-items: center; margin: 24px 0 18px; }
+    .toolbar h3 { margin: 0 0 3px; font-size: 18px; }
+    .toolbar p { margin: 0; color: var(--muted); font-size: 13px; }
+    .actions { display: flex; gap: 10px; }
+    input, select {
+      font: inherit; border: 1px solid var(--line); border-radius: 11px; background: white;
+      color: var(--ink); padding: 11px 13px; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(15,107,82,.10); }
+    .search { min-width: 230px; }
+    button {
+      border: 0; border-radius: 11px; padding: 11px 16px; font: inherit; font-weight: 600;
+      cursor: pointer; transition: transform .15s, box-shadow .15s, background .15s;
+    }
+    button:hover { transform: translateY(-1px); }
+    .primary { background: var(--green); color: white; box-shadow: 0 7px 18px rgba(15,107,82,.18); }
+    .primary:hover { background: var(--green-dark); }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card {
+      background: rgba(255,255,255,.92); border: 1px solid var(--line); border-radius: 18px;
+      padding: 20px; box-shadow: var(--shadow); transition: transform .2s, border-color .2s;
+    }
+    .card:hover { transform: translateY(-3px); border-color: #bdd6cc; }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .icon {
+      width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center;
+      background: var(--green-soft); color: var(--green); font-size: 21px;
+    }
+    .menu { display: flex; gap: 5px; }
+    .menu button { background: transparent; color: var(--muted); padding: 6px 8px; font-size: 16px; }
+    .menu button:hover { background: #edf4f1; color: var(--green); }
+    .menu .delete:hover { color: var(--danger); background: #fff0ef; }
+    .card h4 { margin: 16px 0 5px; font-size: 17px; }
+    .category { color: var(--green); background: var(--green-soft); display: inline-block; font-size: 11px; font-weight: 700; border-radius: 99px; padding: 5px 9px; }
+    .card-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; padding-top: 14px; border-top: 1px solid #edf1ef; color: var(--muted); font-size: 12px; }
+    .status { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+    .status.done { color: var(--green); }
+    .status.pending { color: #9a7631; }
+    .status i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .empty { grid-column: 1 / -1; text-align: center; padding: 54px 20px; background: white; border: 1px dashed #cbdad4; border-radius: 18px; color: var(--muted); }
+    .empty strong { display: block; color: var(--ink); font-size: 18px; margin-bottom: 6px; }
+    dialog { width: min(470px, calc(100% - 32px)); border: 0; border-radius: 22px; padding: 0; box-shadow: 0 30px 80px rgba(0,0,0,.22); }
+    dialog::backdrop { background: rgba(8,30,24,.55); backdrop-filter: blur(3px); }
+    .modal-head { padding: 24px 26px 18px; border-bottom: 1px solid var(--line); display:flex; justify-content:space-between; align-items:center; }
+    .modal-head h3 { margin: 0; font-size: 19px; }
+    .close { background: #eff4f2; color: var(--muted); width: 34px; height: 34px; padding: 0; font-size: 20px; }
+    form { padding: 22px 26px 26px; }
+    label { display: block; font-size: 12px; font-weight: 700; margin: 14px 0 7px; }
+    form input, form select { width: 100%; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 22px; }
+    .secondary { background: #eef3f1; color: var(--ink); }
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 20px); background: var(--ink); color: white; border-radius: 12px; padding: 12px 18px; opacity: 0; pointer-events:none; transition: .25s; z-index: 20; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    @media (max-width: 760px) {
+      .shell { padding: 20px 16px 40px; }
+      header { margin-bottom: 20px; }
+      .date-pill { display: none; }
+      .hero { grid-template-columns: 1fr; padding: 28px 24px; }
+      .hero-stat { justify-self: stretch; width: auto; }
+      .toolbar { align-items: flex-start; flex-direction: column; }
+      .actions { width: 100%; }
+      .search { min-width: 0; flex: 1; width: 100%; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="pattern"></div>
+  <main class="shell">
+    <header>
+      <div class="brand">
+        <div class="brand-mark">☾</div>
+        <div><h1>Tracker Amalan</h1><p>Langkah kecil, pahala berkelanjutan</p></div>
+      </div>
+      <div class="date-pill" id="today"></div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Jurnal ibadah harian</div>
+        <h2>“Sebaik-baik amalan adalah yang dilakukan secara konsisten.”</h2>
+        <p>Catat ibadah dan kebiasaan baikmu, lalu pantau perkembangan untuk membangun rutinitas yang lebih bermakna.</p>
+      </div>
+      <div class="hero-stat">
+        <small>Amalan selesai hari ini</small>
+        <strong id="completion">0%</strong>
+        <div class="progress"><span id="progressBar"></span></div>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div><h3>Daftar Amalan</h3><p>Kelola rutinitas ibadah dan kebiasaan baikmu</p></div>
+      <div class="actions">
+        <input class="search" id="search" type="search" placeholder="Cari amalan...">
+        <button class="primary" id="addBtn">+ Tambah Amalan</button>
+      </div>
+    </div>
+    <section class="grid" id="trackerGrid"></section>
+  </main>
+
+  <dialog id="entryDialog">
+    <div class="modal-head">
+      <h3 id="dialogTitle">Tambah Amalan</h3>
+      <button class="close" id="closeDialog" type="button" aria-label="Tutup">×</button>
+    </div>
+    <form id="entryForm">
+      <input type="hidden" id="entryId">
+      <label for="name">Nama Amalan</label>
+      <input id="name" required maxlength="60" placeholder="Contoh: Shalat Dhuha">
+      <div class="form-row">
+        <div>
+          <label for="category">Kategori</label>
+          <select id="category" required>
+            <option value="Shalat">Shalat</option>
+            <option value="Al-Qur'an">Al-Qur'an</option>
+            <option value="Dzikir">Dzikir</option>
+            <option value="Sedekah">Sedekah</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+        <div>
+          <label for="frequency">Frekuensi</label>
+          <select id="frequency" required>
+            <option value="Harian">Harian</option>
+            <option value="Mingguan">Mingguan</option>
+            <option value="Bulanan">Bulanan</option>
+          </select>
+        </div>
+      </div>
+      <label for="note">Catatan (opsional)</label>
+      <input id="note" maxlength="120" placeholder="Tujuan atau pengingat pribadi">
+      <div class="form-actions">
+        <button type="button" class="secondary" id="cancelBtn">Batal</button>
+        <button type="submit" class="primary">Simpan Amalan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const icons = { "Shalat": "🕌", "Al-Qur'an": "📖", "Dzikir": "📿", "Sedekah": "🤲", "Lainnya": "✨" };
+    const defaults = [
+      { id: crypto.randomUUID(), name: "Shalat Lima Waktu", category: "Shalat", frequency: "Harian", note: "Menjaga shalat tepat waktu", done: true, date: new Date().toISOString() },
+      { id: crypto.randomUUID(), name: "Membaca Al-Qur'an", category: "Al-Qur'an", frequency: "Harian", note: "Minimal satu halaman", done: false, date: new Date().toISOString() },
+      { id: crypto.randomUUID(), name: "Dzikir Pagi", category: "Dzikir", frequency: "Harian", note: "Setelah shalat Subuh", done: false, date: new Date().toISOString() },
+      { id: crypto.randomUUID(), name: "Sedekah", category: "Sedekah", frequency: "Mingguan", note: "Rezeki yang dibagikan", done: false, date: new Date().toISOString() }
+    ];
+    let entries = loadEntries();
+    const grid = document.querySelector("#trackerGrid");
+    const dialog = document.querySelector("#entryDialog");
+    const form = document.querySelector("#entryForm");
+    const search = document.querySelector("#search");
+
+    document.querySelector("#today").textContent = new Intl.DateTimeFormat("id-ID", { weekday:"long", day:"numeric", month:"long", year:"numeric" }).format(new Date());
+    document.querySelector("#addBtn").onclick = () => openForm();
+    document.querySelector("#closeDialog").onclick = () => dialog.close();
+    document.querySelector("#cancelBtn").onclick = () => dialog.close();
+    search.oninput = render;
+
+    function loadEntries() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("amalan-tracker"));
+        return Array.isArray(saved) ? saved : defaults;
+      } catch { return defaults; }
+    }
+    function saveEntries() { localStorage.setItem("amalan-tracker", JSON.stringify(entries)); }
+    function openForm(entry = null) {
+      form.reset();
+      document.querySelector("#entryId").value = entry?.id || "";
+      document.querySelector("#dialogTitle").textContent = entry ? "Rubah Amalan" : "Tambah Amalan";
+      if (entry) {
+        document.querySelector("#name").value = entry.name;
+        document.querySelector("#category").value = entry.category;
+        document.querySelector("#frequency").value = entry.frequency;
+        document.querySelector("#note").value = entry.note || "";
+      }
+      dialog.showModal();
+      setTimeout(() => document.querySelector("#name").focus(), 50);
+    }
+    form.onsubmit = event => {
+      event.preventDefault();
+      const id = document.querySelector("#entryId").value;
+      const payload = {
+        name: document.querySelector("#name").value.trim(),
+        category: document.querySelector("#category").value,
+        frequency: document.querySelector("#frequency").value,
+        note: document.querySelector("#note").value.trim()
+      };
+      if (id) {
+        entries = entries.map(e => e.id === id ? { ...e, ...payload } : e);
+        toast("Amalan berhasil dirubah");
+      } else {
+        entries.unshift({ id: crypto.randomUUID(), ...payload, done: false, date: new Date().toISOString() });
+        toast("Amalan baru berhasil ditambahkan");
+      }
+      saveEntries(); render(); dialog.close();
+    };
+    function toggleEntry(id) {
+      entries = entries.map(e => e.id === id ? { ...e, done: !e.done, date: new Date().toISOString() } : e);
+      saveEntries(); render();
+    }
+    function deleteEntry(id) {
+      if (!confirm("Hapus amalan ini dari tracker?")) return;
+      entries = entries.filter(e => e.id !== id);
+      saveEntries(); render(); toast("Amalan berhasil dihapus");
+    }
+    function render() {
+      const query = search.value.toLowerCase();
+      const visible = entries.filter(e => `${e.name} ${e.category} ${e.note || ""}`.toLowerCase().includes(query));
+      grid.innerHTML = visible.length ? visible.map(e => `
+        <article class="card">
+          <div class="card-top">
+            <div class="icon">${icons[e.category] || "✨"}</div>
+            <div class="menu">
+              <button onclick="openForm(entries.find(x => x.id === '${e.id}'))" title="Rubah" aria-label="Rubah ${escapeHtml(e.name)}">✎</button>
+              <button class="delete" onclick="deleteEntry('${e.id}')" title="Hapus" aria-label="Hapus ${escapeHtml(e.name)}">⌫</button>
+            </div>
+          </div>
+          <h4>${escapeHtml(e.name)}</h4>
+          <span class="category">${escapeHtml(e.category)}</span>
+          <p style="color:var(--muted);font-size:13px;min-height:38px;margin:12px 0 0">${escapeHtml(e.note || "Tidak ada catatan")}</p>
+          <div class="card-meta">
+            <span>${escapeHtml(e.frequency)}</span>
+            <button class="status ${e.done ? "done" : "pending"}" onclick="toggleEntry('${e.id}')"><i></i>${e.done ? "Selesai" : "Belum selesai"}</button>
+          </div>
+        </article>`).join("") : `<div class="empty"><strong>Tidak ada amalan ditemukan</strong>Tambahkan amalan baru atau ubah kata pencarianmu.</div>`;
+      const done = entries.filter(e => e.done).length;
+      const percent = entries.length ? Math.round(done / entries.length * 100) : 0;
+      document.querySelector("#completion").textContent = percent + "%";
+      document.querySelector("#progressBar").style.width = percent + "%";
+    }
+    function escapeHtml(value) {
+      const div = document.createElement("div");
+      div.textContent = value;
+      return div.innerHTML;
+    }
+    let toastTimer;
+    function toast(message) {
+      const el = document.querySelector("#toast");
+      el.textContent = message; el.classList.add("show");
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+    render();
+  </script>
+</body>
+</html>
